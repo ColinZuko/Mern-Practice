@@ -230,7 +230,7 @@ export function ReadBlog() {
       </header>
 
       <div className="mx-auto mt-10 max-w-5xl px-4 sm:px-6">
-        <PostImage post={post} eager className="aspect-[16/9] w-full rounded-2xl" />
+        <PostImage post={post} eager sizes="(min-width: 1024px) 1024px, 100vw" className="aspect-[16/9] w-full rounded-2xl" />
       </div>
 
       <div className="mx-auto mt-12 max-w-6xl px-4 sm:px-6">

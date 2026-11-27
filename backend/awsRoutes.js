@@ -43,8 +43,38 @@ awsRoutes.route("/images/:id").get(async (request, response) => {
   }
 });
 
-//#1b - Stream the image file itself so <img src> can point straight at it and browsers can cache it - public
+// Widths the site asks for in srcset; a fixed list keeps the cache small and stops abuse
+const RESIZE_WIDTHS = new Set([320, 640, 768, 960, 1280, 1920]);
+const resizedCache = new Map();
+const RESIZED_CACHE_SIZE = 100;
+
+//#1b - Stream the image file itself so <img src> can point straight at it and browsers can cache it - public.
+// ?w=640 returns a smaller WebP copy instead, for phones and recipe cards.
 awsRoutes.route("/images/:id/raw").get(async (request, response) => {
+  const width = request.query.w === undefined ? null : Number(request.query.w);
+  if (width !== null && !RESIZE_WIDTHS.has(width)) {
+    return response.status(400).json({ message: "Unsupported width" });
+  }
+  if (width) {
+    const key = `${request.params.id}@${width}`;
+    try {
+      let webp = resizedCache.get(key);
+      if (!webp) {
+        const data = await s3Client.send(new GetObjectCommand({ Bucket: s3Bucket, Key: request.params.id }));
+        const original = Buffer.from(await data.Body.transformToByteArray());
+        webp = await sharp(original).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 78 }).toBuffer();
+        resizedCache.set(key, webp);
+        if (resizedCache.size > RESIZED_CACHE_SIZE) resizedCache.delete(resizedCache.keys().next().value);
+      }
+      // A photo's address never changes (new photos get new ids), so browsers may keep it for a year
+      response.set({ "Content-Type": "image/webp", "Cache-Control": "public, max-age=31536000, immutable" });
+      return response.send(webp);
+    } catch (error) {
+      const status = error.name === "NoSuchKey" ? 404 : 500;
+      if (status === 500) console.error("Error resizing image:", error);
+      return response.status(status).end();
+    }
+  }
   try {
     const id = request.params.id;
     const data = await s3Client.send(

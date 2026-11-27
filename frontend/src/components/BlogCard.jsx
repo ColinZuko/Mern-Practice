@@ -11,7 +11,10 @@ import { cuisineLabel, formatDate, postText, readingTime } from "../lib/recipes"
 const RETRY_DELAYS_MS = [3000, 6000, 12000, 20000, 30000];
 
 // Post cover image: retries while the backend wakes up, then falls back to a placeholder
-export function PostImage({ post, className = "", eager = false }) {
+// Widths the API can resize to (see backend/awsRoutes.js); the browser picks one using `sizes`
+const WIDTHS = [320, 640, 768, 960, 1280, 1920];
+
+export function PostImage({ post, className = "", eager = false, sizes = "100vw" }) {
   const [attempt, setAttempt] = useState(0);
   const [waiting, setWaiting] = useState(false);
   const baseSrc = imageUrl(post.imageId);
@@ -44,10 +47,12 @@ export function PostImage({ post, className = "", eager = false }) {
     return <div className={`animate-pulse bg-muted ${className}`} aria-label="Loading image" />;
   }
   // A changed URL makes the browser really ask again instead of reusing the failed attempt
-  const src = attempt > 0 ? `${baseSrc}?retry=${attempt}` : baseSrc;
+  const src = `${baseSrc}?w=960${attempt > 0 ? `&retry=${attempt}` : ""}`;
   return (
     <img
       src={src}
+      srcSet={attempt > 0 ? undefined : WIDTHS.map((w) => `${baseSrc}?w=${w} ${w}w`).join(", ")}
+      sizes={sizes}
       alt={post.title}
       loading={eager ? "eager" : "lazy"}
       onError={handleError}
@@ -103,6 +108,7 @@ export function BlogCard({ post, variant = "default", rank }) {
           <PostImage
             post={post}
             eager
+            sizes="(min-width: 1024px) 832px, 100vw"
             className="aspect-[16/10] w-full transition-transform duration-700 group-hover:scale-[1.03]"
           />
         </div>
@@ -139,7 +145,7 @@ export function BlogCard({ post, variant = "default", rank }) {
           </p>
         </div>
         <div className="shrink-0 overflow-hidden rounded-lg">
-          <PostImage post={post} className="h-20 w-20" />
+          <PostImage post={post} sizes="80px" className="h-20 w-20" />
         </div>
       </Link>
     );
@@ -150,6 +156,7 @@ export function BlogCard({ post, variant = "default", rank }) {
       <div className="overflow-hidden rounded-xl">
         <PostImage
           post={post}
+          sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
           className="aspect-[4/3] w-full transition-transform duration-500 group-hover:scale-[1.04]"
         />
       </div>
