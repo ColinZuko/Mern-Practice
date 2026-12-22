@@ -1,5 +1,6 @@
 // Draws Pinterest pins (1000x1500, the 2:3 shape Pinterest shows best) in the Pickle & Pan style.
 import { cuisineLabel, formatMinutes } from "./recipes";
+import { LOGO_HEIGHT, LOGO_PATH, LOGO_WIDTH } from "./logo";
 
 export const PIN_WIDTH = 1000;
 export const PIN_HEIGHT = 1500;
@@ -18,15 +19,6 @@ export const PIN_STYLES = [
   { id: "banner", name: "Banner", hint: "Big title above a framed photo" },
 ];
 
-// Same mark as public/favicon.svg, as an image the canvas can draw
-const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<circle cx="32" cy="32" r="32" fill="${BERRY}"/>
-<line x1="38" y1="39" x2="51" y2="52" stroke="${CREAM}" stroke-width="6" stroke-linecap="round"/>
-<circle cx="27" cy="28" r="16" fill="${CREAM}"/><circle cx="27" cy="28" r="12" fill="#e4d3b4"/>
-<g transform="rotate(-35 27 28)"><rect x="17" y="23" width="20" height="10" rx="5" fill="#6b9a3c"/>
-<circle cx="22" cy="26" r="1" fill="#4c7428"/><circle cx="27" cy="30" r="1" fill="#4c7428"/><circle cx="31" cy="26" r="1" fill="#4c7428"/></g>
-</svg>`;
-
 function loadImage(src, crossOrigin) {
   return new Promise((resolve, reject) => {
     const image = new Image();
@@ -37,17 +29,16 @@ function loadImage(src, crossOrigin) {
   });
 }
 
-// The photo, logo and fonts a pin needs. The photo is loaded with CORS so the canvas can be saved.
+// The photo and fonts a pin needs. The photo is loaded with CORS so the canvas can be saved.
 export async function loadPinAssets(photoUrl) {
-  const [photo, logo] = await Promise.all([
+  const [photo] = await Promise.all([
     // A separate address from the normal image, so a cached copy without CORS headers isn't reused
     photoUrl ? loadImage(`${photoUrl}${photoUrl.includes("?") ? "&" : "?"}pin=1`, true) : null,
-    loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(LOGO_SVG)}`),
     document.fonts.load(`600 80px ${SERIF}`),
     document.fonts.load(`500 30px ${SANS}`),
     document.fonts.load(`600 30px ${SANS}`),
   ]);
-  return { photo, logo };
+  return { photo };
 }
 
 // Default texts for a recipe
@@ -138,25 +129,17 @@ function drawTagline(ctx, text, centerX, y, color) {
   setSpacing(ctx, "0px");
 }
 
-// Logo + "pickleandpan.com", centred on centerX
-function drawBrand(ctx, logo, centerX, y, color, size = 56) {
-  ctx.font = `600 30px ${SANS}`;
-  const label = "pickleandpan.com";
-  const gap = 16;
-  const width = size + gap + ctx.measureText(label).width;
-  const left = centerX - width / 2;
-  // On the berry background the (berry) logo gets a cream ring so it doesn't disappear
-  if (color === CREAM) {
-    ctx.fillStyle = CREAM;
-    ctx.beginPath();
-    ctx.arc(left + size / 2, y, size / 2 + 3, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.drawImage(logo, left, y - size / 2, size, size);
-  ctx.textAlign = "left";
+// The wordmark with "pickleandpan.com" under it, 90px high and centred on (centerX, y)
+function drawBrand(ctx, centerX, y, color) {
+  const scale = 56 / LOGO_HEIGHT;
   ctx.fillStyle = color;
-  ctx.fillText(label, left + size + gap, y + 10);
-  ctx.textAlign = "center";
+  ctx.save();
+  ctx.translate(centerX - (LOGO_WIDTH * scale) / 2, y - 45);
+  ctx.scale(scale, scale);
+  ctx.fill(new Path2D(LOGO_PATH));
+  ctx.restore();
+  ctx.font = `500 26px ${SANS}`;
+  ctx.fillText("pickleandpan.com", centerX, y + 40);
 }
 
 function drawClassic(ctx, assets, text, photoOptions) {
@@ -192,7 +175,7 @@ function drawClassic(ctx, assets, text, photoOptions) {
     ctx.fillStyle = "rgba(244, 234, 216, 0.75)";
     ctx.fillText(text.details, W / 2, y + 56);
   }
-  drawBrand(ctx, assets.logo, W / 2, H - 80, CREAM);
+  drawBrand(ctx, W / 2, H - 80, CREAM);
 }
 
 function drawCard(ctx, assets, text, photoOptions) {
@@ -201,7 +184,7 @@ function drawCard(ctx, assets, text, photoOptions) {
   drawPhoto(ctx, assets.photo, { x: 0, y: 0, w: W, h: H }, photoOptions);
 
   const title = fitText(ctx, text.headline, { maxWidth: 740, maxLines: 3, max: 84, min: 54 });
-  const cardHeight = 70 + (text.tagline ? 60 : 0) + title.lines.length * title.lineHeight + (text.details ? 64 : 0) + 150;
+  const cardHeight = 70 + (text.tagline ? 60 : 0) + title.lines.length * title.lineHeight + (text.details ? 64 : 0) + 190;
   const cardTop = H - 70 - cardHeight;
 
   // Soft shadow so the card lifts off busy photos
@@ -234,7 +217,7 @@ function drawCard(ctx, assets, text, photoOptions) {
   ctx.moveTo(220, y + 40);
   ctx.lineTo(W - 220, y + 40);
   ctx.stroke();
-  drawBrand(ctx, assets.logo, W / 2, y + 100, BERRY, 48);
+  drawBrand(ctx, W / 2, y + 115, BERRY);
 }
 
 function drawBanner(ctx, assets, text, photoOptions) {
@@ -258,14 +241,14 @@ function drawBanner(ctx, assets, text, photoOptions) {
     y += 70;
   }
 
-  const footerHeight = 130;
+  const footerHeight = 150;
   drawPhoto(ctx, assets.photo, { x: 50, y: y + 40, w: W - 100, h: H - footerHeight - 40 - (y + 40) }, photoOptions, 32);
 
   ctx.fillStyle = BERRY;
   ctx.fillRect(0, H - footerHeight, W, footerHeight);
   ctx.font = `600 30px ${SANS}`;
   ctx.fillStyle = CREAM;
-  drawBrand(ctx, assets.logo, W / 2, H - footerHeight / 2, CREAM, 60);
+  drawBrand(ctx, W / 2, H - footerHeight / 2, CREAM);
 }
 
 const DRAWERS = { classic: drawClassic, card: drawCard, banner: drawBanner };
