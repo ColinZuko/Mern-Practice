@@ -41,7 +41,7 @@ export function Landing() {
         </Link>
 
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
-          <Logo className="h-16 w-16" />
+          <Logo className="w-64 max-w-full" />
           <h1 className="mt-6 text-3xl font-semibold">
             {isLogin ? "Welcome back" : "Create your account"}
           </h1>

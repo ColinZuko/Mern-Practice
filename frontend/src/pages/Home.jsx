@@ -5,7 +5,6 @@ import { getPosts, getTrendingPosts } from "../api";
 import { BlogCard } from "../components/BlogCard";
 import { HorizontalScroller } from "../components/HorizontalScroller";
 import { CUISINES } from "../lib/recipes";
-import { Logo } from "../components/Logo";
 import { useSeo } from "../useSeo";
 
 function SectionHeading({ title, link, linkText }) {
@@ -147,8 +146,7 @@ export function Home() {
       )}
 
       {/* About band */}
-      <section className="mt-20 grid items-center gap-8 rounded-3xl bg-primary px-8 py-12 text-primary-foreground sm:px-12 md:grid-cols-[auto_1fr]">
-        <Logo className="h-24 w-24 rounded-full ring-4 ring-white/20" />
+      <section className="mt-20 rounded-3xl bg-primary px-8 py-12 text-primary-foreground sm:px-12">
         <div className="space-y-3">
           <h2 className="text-3xl font-semibold">
             Cooking at home, written down.

@@ -18,7 +18,7 @@ export const PIN_STYLES = [
   { id: "banner", name: "Banner", hint: "Big title above a framed photo" },
 ];
 
-// Same mark as components/Logo.jsx, as an image the canvas can draw
+// Same mark as public/favicon.svg, as an image the canvas can draw
 const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <circle cx="32" cy="32" r="32" fill="${BERRY}"/>
 <line x1="38" y1="39" x2="51" y2="52" stroke="${CREAM}" stroke-width="6" stroke-linecap="round"/>

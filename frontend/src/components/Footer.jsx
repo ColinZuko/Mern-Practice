@@ -7,9 +7,8 @@ export function Footer() {
     <footer className="mt-24 border-t bg-secondary/60 print:hidden">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4">
         <div className="md:col-span-2">
-          <Link to="/" className="flex items-center gap-2.5">
-            <Logo className="h-10 w-10" />
-            <span className="font-serif text-2xl font-semibold">Pickle &amp; Pan</span>
+          <Link to="/" className="inline-flex min-h-11 items-center">
+            <Logo className="h-9" />
           </Link>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
             Homemade recipes, kitchen notes and food stories. Savor every bite.
