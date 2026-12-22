@@ -71,7 +71,7 @@ export function Navbar() {
     <header className="fixed inset-x-0 top-0 z-50 border-b print:hidden bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6">
         <Link to="/" className="flex min-h-11 shrink-0 items-center">
-          <Logo className="h-7" />
+          <Logo className="h-6" />
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
