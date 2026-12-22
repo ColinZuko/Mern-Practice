@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { useSeo } from "../useSeo";
+import kitchenPhoto from "../assets/kitchen-flame.webp";
 
 export function About() {
   useSeo({ title: "About", description: "How Pickle & Pan started: a student's homemade recipes, kitchen notes and food stories, shared with friends, family and anyone who loves to cook." });
@@ -54,8 +55,8 @@ export function About() {
 
         <figure className="relative overflow-hidden rounded-3xl md:col-span-5">
           <img
-            src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=800&q=80"
-            alt="A kitchen counter with fresh ingredients"
+            src={kitchenPhoto}
+            alt="A chef tossing a flaming pan in a dark kitchen"
             className="aspect-[4/5] w-full object-cover"
           />
           <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-6 text-white">

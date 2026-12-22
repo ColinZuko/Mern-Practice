@@ -6,6 +6,7 @@ import { Login } from "../components/Login";
 import { useAuth } from "../useAuth";
 import { Logo } from "../components/Logo";
 import { useSeo } from "../useSeo";
+import kitchenPhoto from "../assets/kitchen-flame.webp";
 
 export function Landing() {
   useSeo({ title: "Sign in", noindex: true });
@@ -21,7 +22,7 @@ export function Landing() {
       {/* Photo panel */}
       <div className="relative hidden lg:block">
         <img
-          src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1200&q=80"
+          src={kitchenPhoto}
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />
