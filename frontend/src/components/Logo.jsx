@@ -1,7 +1,7 @@
 import { LOGO_HEIGHT, LOGO_PATH, LOGO_WIDTH } from "../lib/logo";
 
 // The wordmark. Berry on light, cream in dark mode. Set the size with a height or width class.
-// The browser tab shows the pan with only the "&" (public/favicon.svg).
+// The round pan logo is used for the browser tab and home screen icons (see public/).
 export function Logo({ className = "h-7" }) {
   return (
     <svg
