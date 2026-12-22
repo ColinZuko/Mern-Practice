@@ -2,7 +2,18 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
-@import "@fontsource-variable/fraunces";
+
+/* Titles. It has one weight, already bold: the range stops browsers from faking a bolder one.
+   The overrides lower the letters by about 0.11em, so titles sit centred on their line. */
+@font-face {
+    font-family: "The Redlane";
+    src: url("./assets/fonts/the-redlane.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+    ascent-override: 97.8%;
+    descent-override: 25.5%;
+    line-gap-override: 0%;
+}
 
 /* Dark mode follows the system setting (screens only, so printing stays dark-on-white) */
 @custom-variant dark (@media screen and (prefers-color-scheme: dark));
@@ -11,7 +22,7 @@
     /* Fonts */
     --font-heading: var(--font-serif);
     --font-sans: 'Geist Variable', sans-serif;
-    --font-serif: 'Fraunces Variable', Georgia, serif;
+    --font-serif: 'The Redlane', Georgia, serif;
 
     /* Theme Color Mapping */
     --color-background: var(--background);

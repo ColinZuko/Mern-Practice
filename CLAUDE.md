@@ -25,7 +25,7 @@ Interface Guidelines plus a craft lens).
   respected, nothing conveyed by colour alone, every icon-only button has an `aria-label`.
 - Give numbers, not adjectives ("#8a8580 on #faf8f3 is 3.4:1"), and measure contrast from the
   real colour values.
-- Keep the Pickle & Pan identity (berry `#4f1d3a`, Fraunces display type, warm paper background,
+- Keep the Pickle & Pan identity (berry `#4f1d3a`, The Redlane display type, warm paper background,
   the bread rating). The skill's own rule: guidelines make things usable, not identical, so don't
   flatten the brand into a template.
 - Copy is in English and in sentence case, matching the existing site.

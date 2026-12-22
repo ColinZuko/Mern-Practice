@@ -10,7 +10,7 @@ const CREAM = "#f4ead8";
 const PAPER = "#faf8f3";
 const INK = "#2a2420";
 const MUTED = "#7a6f66";
-const SERIF = '"Fraunces Variable", Georgia, serif';
+const SERIF = '"The Redlane", Georgia, serif';
 const SANS = '"Geist Variable", system-ui, sans-serif';
 
 export const PIN_STYLES = [
