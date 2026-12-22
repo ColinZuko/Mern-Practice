@@ -155,7 +155,7 @@ function recipeTeaser(post) {
 
 function newRecipeEmail(post, recipient) {
   const recipeUrl = `${SITE_URL}/recipe/${post._id}`;
-  const imageUrl = post.imageId ? `${API_URL}/images/${encodeURIComponent(post.imageId)}/og?v=2` : `${SITE_URL}/og-default.png`;
+  const imageUrl = post.imageId ? `${API_URL}/images/${encodeURIComponent(post.imageId)}/og?v=2` : `${SITE_URL}/og-default.png?v=2`;
   const query = `u=${recipient.id}&t=${unsubscribeToken(recipient.id)}`;
   const unsubscribePage = `${SITE_URL}/unsubscribe?${query}`;
   const teaser = recipeTeaser(post);

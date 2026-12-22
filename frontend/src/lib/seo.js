@@ -6,7 +6,7 @@ export const SITE_NAME = "Pickle & Pan";
 export const DEFAULT_TITLE = "Pickle & Pan - Homemade recipes, savor every bite";
 export const DEFAULT_DESCRIPTION =
   "Tried-and-tested homemade recipes with clear ingredients, steps and cooking times. From weeknight pasta to weekend baking.";
-export const DEFAULT_IMAGE = `${SITE_URL}/og-default.png`;
+export const DEFAULT_IMAGE = `${SITE_URL}/og-default.png?v=2`;
 export const BACKEND_URL = "https://api.pickleandpan.com";
 
 // "Rosemary Focaccia (Easy!)" -> "rosemary-focaccia-easy"; "Köfte" -> "kofte"
