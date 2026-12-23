@@ -5,6 +5,7 @@ import { getPosts } from "../api";
 import { BlogCard } from "../components/BlogCard";
 import { CUISINES, cuisineLabel } from "../lib/recipes";
 import { useSeo } from "../useSeo";
+import mushroom from "../assets/vegetables/mushroom.webp";
 
 export function Recipes() {
   // Search and cuisine live in the URL so results can be shared and the navbar search can link here
@@ -133,6 +134,7 @@ export function Recipes() {
           </div>
         ) : posts.length === 0 ? (
           <div className="py-20 text-center">
+            <img src={mushroom} alt="" width="329" height="360" className="mx-auto mb-6 h-36 w-auto" />
             <p className="font-serif text-2xl">No recipes found</p>
             <p className="mt-2 text-sm text-muted-foreground">
               Try a different search or pick another cuisine.

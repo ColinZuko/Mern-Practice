@@ -6,6 +6,9 @@ import { BlogCard } from "../components/BlogCard";
 import { HorizontalScroller } from "../components/HorizontalScroller";
 import { CUISINES } from "../lib/recipes";
 import { useSeo } from "../useSeo";
+import aubergine from "../assets/vegetables/aubergine.webp";
+import garlic from "../assets/vegetables/garlic.webp";
+import tomato from "../assets/vegetables/tomato.webp";
 
 function SectionHeading({ title, link, linkText }) {
   return (
@@ -146,7 +149,7 @@ export function Home() {
       )}
 
       {/* About band */}
-      <section className="mt-20 rounded-3xl bg-primary px-8 py-12 text-primary-foreground sm:px-12">
+      <section className="mt-28 flex flex-col-reverse gap-8 rounded-3xl bg-primary px-8 py-12 text-primary-foreground sm:px-12 md:flex-row md:items-center md:justify-between">
         <div className="space-y-3">
           <h2 className="text-3xl font-semibold">
             Cooking at home, written down.
@@ -161,6 +164,12 @@ export function Home() {
           >
             Read my story <ArrowRight className="h-4 w-4" />
           </Link>
+        </div>
+        {/* The vegetables stick out above the band */}
+        <div className="-mt-24 flex shrink-0 items-end justify-center -space-x-5">
+          <img src={aubergine} alt="" width="148" height="360" loading="lazy" className="h-44 w-auto -rotate-12" />
+          <img src={tomato} alt="" width="351" height="360" loading="lazy" className="relative z-10 h-32 w-auto" />
+          <img src={garlic} alt="" width="294" height="360" loading="lazy" className="h-40 w-auto rotate-6" />
         </div>
       </section>
     </div>
