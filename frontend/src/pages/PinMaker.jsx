@@ -66,7 +66,7 @@ export function PinMaker() {
   const [post, setPost] = useState(null);
   const [assets, setAssets] = useState(null);
   const [error, setError] = useState("");
-  const [style, setStyle] = useState("classic");
+  const [style, setStyle] = useState("pan");
   const [text, setText] = useState(null);
   const [photo, setPhoto] = useState(DEFAULT_PHOTO);
   const [shareStatus, setShareStatus] = useState("");
@@ -76,7 +76,7 @@ export function PinMaker() {
     (async () => {
       try {
         const data = await getPost(id);
-        const loadedAssets = await loadPinAssets(imageUrl(data.imageId));
+        const loadedAssets = await loadPinAssets(imageUrl(data.imageId), data.recipe?.ingredients);
         if (cancelled) return;
         setPost(data);
         setText(pinDefaults(data));
