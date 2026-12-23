@@ -37,6 +37,39 @@ function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
+// The look every email shares: the logo on cream above a white card. The pictures are PNGs in
+// frontend/public/email, because Outlook can't show WebP.
+function emailLayout(card) {
+  return `
+      <div style="background: #f4ead8; padding: 0 12px 28px; font-family: Arial, sans-serif; color: #2b2622;">
+        <div style="text-align: center;">
+          <img src="${SITE_URL}/email/logo.png" alt="Pickle &amp; Pan" width="220" height="50" style="border: 0; margin: 16px 0;">
+        </div>
+        <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden;">${card}
+        </div>
+      </div>`;
+}
+
+function emailButton(link, label) {
+  return `<a href="${link}" style="display: inline-block; background: #4f1d3a; color: #ffffff; padding: 14px 26px; border-radius: 999px; text-decoration: none; font-size: 16px; font-weight: bold;">${label}</a>`;
+}
+
+// A short account email: a vegetable, a title, one button and the small print
+function accountEmail({ vegetable, width, title, name, message, link, button, validity, ignore }) {
+  return emailLayout(`
+          <div style="padding: 32px 28px 28px; text-align: center;">
+            <img src="${SITE_URL}/email/${vegetable}.png" alt="" width="${width}" height="104" style="border: 0;">
+            <h1 style="margin: 16px 0 12px; font-family: Georgia, serif; font-size: 26px; line-height: 1.2;">${title}</h1>
+            <p style="margin: 0 0 24px; font-size: 16px; line-height: 1.6;">Hi ${escapeHtml(name || "there")}, ${message}</p>
+            <p style="margin: 0 0 28px;">${emailButton(link, button)}</p>
+            <p style="margin: 0 0 12px; font-size: 13px; line-height: 1.6; color: #6b625b;">
+              ${validity} If it doesn't open, copy this link into your browser:<br>
+              <a href="${link}" style="color: #4f1d3a; word-break: break-all;">${link}</a>
+            </p>
+            <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #6b625b;">${ignore}</p>
+          </div>`);
+}
+
 async function sendEmail({ to, subject, html, text }) {
   if (!process.env.RESEND_API_KEY) {
     console.log(`[email not sent: RESEND_API_KEY is not set]\nTo: ${to}\nSubject: ${subject}\n${text}\n`);
@@ -62,64 +95,44 @@ async function sendEmail({ to, subject, html, text }) {
 // Returns true if the email was handed to Resend
 async function sendVerificationEmail({ to, name, token }) {
   const link = `${SITE_URL}/verify-email?token=${token}`;
-  const safeName = escapeHtml(name || "there");
 
   return sendEmail({
     to,
     subject: "Confirm your email for Pickle & Pan",
     text: `Hi ${name || "there"},\n\nPlease confirm your email address by opening this link:\n${link}\n\nThe link works for ${VERIFY_LINK_HOURS} hours. If you didn't create a Pickle & Pan account, you can ignore this email.`,
-    html: `
-      <div style="font-family: Georgia, serif; max-width: 520px; margin: 0 auto; padding: 32px 24px; color: #2b2622;">
-        <h1 style="font-size: 26px; margin: 0 0 16px;">Pickle &amp; Pan</h1>
-        <p style="font-family: Arial, sans-serif; font-size: 16px; line-height: 1.6;">Hi ${safeName},</p>
-        <p style="font-family: Arial, sans-serif; font-size: 16px; line-height: 1.6;">
-          Thanks for signing up. Please confirm your email address so you can save your favourite recipes.
-        </p>
-        <p style="margin: 28px 0;">
-          <a href="${link}" style="background: #4f1d3a; color: #ffffff; padding: 12px 24px; border-radius: 999px; text-decoration: none; font-family: Arial, sans-serif; font-weight: bold;">
-            Confirm my email
-          </a>
-        </p>
-        <p style="font-family: Arial, sans-serif; font-size: 13px; line-height: 1.6; color: #6b625b;">
-          The button works for ${VERIFY_LINK_HOURS} hours. If it doesn't open, copy this link into your browser:<br>
-          <a href="${link}" style="color: #4f1d3a; word-break: break-all;">${link}</a>
-        </p>
-        <p style="font-family: Arial, sans-serif; font-size: 13px; color: #6b625b;">
-          If you didn't create a Pickle &amp; Pan account, you can ignore this email.
-        </p>
-      </div>`,
+    html: accountEmail({
+      vegetable: "tomato",
+      width: 102,
+      title: "Almost ready to cook",
+      name,
+      message: "thanks for signing up. Please confirm your email address so you can save your favourite recipes.",
+      link,
+      button: "Confirm my email",
+      validity: `The button works for ${VERIFY_LINK_HOURS} hours.`,
+      ignore: "If you didn't create a Pickle &amp; Pan account, you can ignore this email.",
+    }),
   });
 }
 
 // Returns true if the email was handed to Resend
 async function sendPasswordResetEmail({ to, name, token }) {
   const link = `${SITE_URL}/reset-password?token=${token}`;
-  const safeName = escapeHtml(name || "there");
 
   return sendEmail({
     to,
     subject: "Reset your Pickle & Pan password",
     text: `Hi ${name || "there"},\n\nSomeone (hopefully you) asked to reset the password for your Pickle & Pan account. Choose a new password here:\n${link}\n\nThe link works for ${RESET_LINK_HOURS} hour and can be used once. If you didn't ask for this, you can ignore this email; your password stays the same.`,
-    html: `
-      <div style="font-family: Georgia, serif; max-width: 520px; margin: 0 auto; padding: 32px 24px; color: #2b2622;">
-        <h1 style="font-size: 26px; margin: 0 0 16px;">Pickle &amp; Pan</h1>
-        <p style="font-family: Arial, sans-serif; font-size: 16px; line-height: 1.6;">Hi ${safeName},</p>
-        <p style="font-family: Arial, sans-serif; font-size: 16px; line-height: 1.6;">
-          Someone (hopefully you) asked to reset the password for your Pickle &amp; Pan account.
-        </p>
-        <p style="margin: 28px 0;">
-          <a href="${link}" style="background: #4f1d3a; color: #ffffff; padding: 12px 24px; border-radius: 999px; text-decoration: none; font-family: Arial, sans-serif; font-weight: bold;">
-            Choose a new password
-          </a>
-        </p>
-        <p style="font-family: Arial, sans-serif; font-size: 13px; line-height: 1.6; color: #6b625b;">
-          The button works for ${RESET_LINK_HOURS} hour and can be used once. If it doesn't open, copy this link into your browser:<br>
-          <a href="${link}" style="color: #4f1d3a; word-break: break-all;">${link}</a>
-        </p>
-        <p style="font-family: Arial, sans-serif; font-size: 13px; color: #6b625b;">
-          If you didn't ask for this, you can ignore this email. Your password stays the same.
-        </p>
-      </div>`,
+    html: accountEmail({
+      vegetable: "onion",
+      width: 127,
+      title: "No tears, it happens",
+      name,
+      message: "someone (hopefully you) asked to reset the password for your Pickle &amp; Pan account.",
+      link,
+      button: "Choose a new password",
+      validity: `The button works for ${RESET_LINK_HOURS} hour and can be used once.`,
+      ignore: "If you didn't ask for this, you can ignore this email. Your password stays the same.",
+    }),
   });
 }
 
@@ -171,26 +184,23 @@ function newRecipeEmail(post, recipient) {
       "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
     },
     text: `New on Pickle & Pan: ${post.title}${by}\n\n${post.description || ""}\n\n${teaser}\n\nRead the recipe: ${recipeUrl}\n\nYou get this because you asked to hear about new recipes. Unsubscribe: ${unsubscribePage}`,
-    html: `
-      <div style="background: #fbf8f2; padding: 24px 12px;">
-        <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; font-family: Arial, sans-serif; color: #2b2622;">
+    html: emailLayout(`
           <a href="${recipeUrl}"><img src="${imageUrl}" alt="${escapeHtml(post.title)}" width="560" style="display: block; width: 100%; height: auto; border: 0;"></a>
-          <div style="padding: 28px 28px 8px;">
+          <div style="padding: 28px 28px 24px;">
             <p style="margin: 0 0 8px; font-size: 12px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; color: #4f1d3a;">New recipe${escapeHtml(by)}</p>
             <h1 style="margin: 0 0 12px; font-family: Georgia, serif; font-size: 28px; line-height: 1.2;">${escapeHtml(post.title)}</h1>
             ${post.description ? `<p style="margin: 0 0 12px; font-size: 16px; line-height: 1.6;">${escapeHtml(post.description)}</p>` : ""}
             ${teaser ? `<p style="margin: 0 0 20px; font-size: 15px; line-height: 1.6; color: #6b625b;">${escapeHtml(teaser)}</p>` : ""}
-            <p style="margin: 0 0 28px;">
-              <a href="${recipeUrl}" style="display: inline-block; background: #4f1d3a; color: #ffffff; padding: 12px 24px; border-radius: 999px; text-decoration: none; font-weight: bold;">Read the recipe</a>
-            </p>
+            <p style="margin: 0;">${emailButton(recipeUrl, "Read the recipe")}</p>
           </div>
-          <div style="padding: 16px 28px 24px; border-top: 1px solid #eee5d8; font-size: 12px; line-height: 1.6; color: #8a8178;">
+          <div style="margin: 0 28px; border-bottom: 2px solid #4f1d3a; text-align: center;">
+            <img src="${SITE_URL}/email/vegetables.png" alt="" width="282" height="82" style="display: block; margin: 0 auto; border: 0;">
+          </div>
+          <div style="padding: 16px 28px 24px; font-size: 12px; line-height: 1.6; color: #6b625b;">
             You get this email because you asked Pickle &amp; Pan to tell you about new recipes.<br>
             <a href="${unsubscribePage}" style="color: #4f1d3a;">Unsubscribe</a> or change it in your
             <a href="${SITE_URL}/profile" style="color: #4f1d3a;">account settings</a>.
-          </div>
-        </div>
-      </div>`,
+          </div>`),
   };
 }
 
